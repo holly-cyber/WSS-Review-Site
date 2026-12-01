@@ -5,6 +5,51 @@
 // Identity modal opens automatically). The widget script must be loaded on the
 // page (it is added in the pipeline page <head>).
 ---
+<script is:inline>
+  // Attach the signed-in user's Netlify Identity token to every call this page
+  // makes to the site's own functions (/api/* and /.netlify/functions/*). The
+  // admin functions check it server-side (netlify/shared/admin-auth.cjs) and
+  // refuse calls without it. Inline so it is installed before any page script
+  // runs; the token is read at call time, so it is always the current one.
+  (function () {
+    if (window.__wssAuthFetch) return;
+    window.__wssAuthFetch = true;
+    // The admin API is pinned to the Netlify origin (see ADMIN_API_ORIGIN in
+    // src/lib/review-admin.js), so treat that host as ours too.
+    var API_HOSTS = [location.host, 'wss-review-site-tool.netlify.app'];
+    var origFetch = window.fetch.bind(window);
+
+    function isOwnApi(u) {
+      try {
+        var url = new URL(u, location.href);
+        return API_HOSTS.indexOf(url.host) !== -1 && /^\/(api|\.netlify\/functions)\//.test(url.pathname);
+      } catch (e) { return false; }
+    }
+
+    function currentToken() {
+      var ni = window.netlifyIdentity;
+      var user = ni && ni.currentUser && ni.currentUser();
+      if (!user) return Promise.resolve(null);
+      // jwt() refreshes an expired token; fall back to the stored one.
+      return Promise.resolve(user.jwt ? user.jwt() : null).catch(function () { return null; })
+        .then(function (t) { return t || (user.token && user.token.access_token) || null; });
+    }
+
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && (input.href || input.url)) || '';
+      if (!isOwnApi(url)) return origFetch(input, init);
+      return currentToken().then(function (token) {
+        if (!token) return origFetch(input, init);
+        var opts = Object.assign({}, init || {});
+        var headers = new Headers(opts.headers || (input instanceof Request ? input.headers : undefined));
+        if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + token);
+        opts.headers = headers;
+        return origFetch(input, opts);
+      });
+    };
+  })();
+</script>
+
 <div class="auth-locked" id="authLocked" hidden>
   <div class="auth-card">
     <h1>WSS™ Review Pipeline</h1>

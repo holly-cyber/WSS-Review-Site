@@ -9,6 +9,7 @@
 //               Netlify Blobs and hand IG a /api/social-image?id=… URL, then run
 //               the standard container→publish flow. Needs IG_USER_ID +
 //               IG_ACCESS_TOKEN (the same Page token works for both).
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const { getStore } = require('@netlify/blobs');
 
 // Netlify Blobs normally auto-configures inside Functions, but some deploy
@@ -139,3 +140,6 @@ exports.handler = async (event) => {
     return json({ ok: false, error: err.message }, 500);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

@@ -3,6 +3,7 @@
 // we run the standard two-step container→publish flow. Gated on credentials —
 // until IG_USER_ID and IG_ACCESS_TOKEN are set in the Netlify environment it
 // returns a clear "not configured" message rather than failing obscurely.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -68,3 +69,6 @@ exports.handler = async (event) => {
     return json({ ok: false, error: err.message }, 500);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

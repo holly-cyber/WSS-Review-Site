@@ -28,7 +28,8 @@ export const b64decode = (b) => {
 // domain can surface as a bare edge 500. So route admin API traffic to the
 // netlify.app origin from whatever host the tool happens to be loaded on.
 // (Same-origin on *.netlify.app deploys and on localhost dev.) The functions
-// already send permissive CORS, so the cross-origin call just works.
+// allow this site's own origins (netlify/shared/admin-auth.cjs), so the
+// cross-origin call works; AuthGate attaches the sign-in token to it.
 export const ADMIN_API_ORIGIN = 'https://wss-review-site-tool.netlify.app';
 export function apiUrl(path) {
   const h = (typeof location !== 'undefined' && location.hostname) || '';

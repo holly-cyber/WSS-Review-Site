@@ -2,6 +2,7 @@
 // vars are set, and — where a token is present — validates it against the Graph
 // API and returns the connected Page name / IG username. Never returns the
 // token values themselves.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -41,3 +42,6 @@ exports.handler = async (event) => {
 
   return json(out);
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler, { methods: 'GET, OPTIONS' });

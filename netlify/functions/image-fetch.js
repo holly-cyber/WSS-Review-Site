@@ -1,6 +1,7 @@
 // Fetches an image server-side and returns it base64-encoded, so the News
 // console can self-host a chosen hero image into the repo (image CDNs usually
 // don't send CORS headers, so the browser can't read the bytes directly).
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -46,3 +47,6 @@ exports.handler = async (event) => {
     return json({ ok: false, error: e.message }, 500);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

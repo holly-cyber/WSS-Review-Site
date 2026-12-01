@@ -2,6 +2,7 @@
 // { url }; we fetch it server-side (no CORS limits) and report whether it
 // resolves to a real page. Used to verify AI-suggested competitor product URLs
 // before they're linked in a review.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -46,3 +47,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ ok: false, error: err.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

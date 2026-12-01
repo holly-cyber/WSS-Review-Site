@@ -2,13 +2,14 @@
 // Uses the Netlify Functions v2 format and pipes the upstream response body
 // straight to the browser, so token streaming works and long generations
 // don't hit the synchronous-function buffer timeout.
+import { requireAdminV2 } from '../shared/admin-auth.cjs';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-export default async (req) => {
+const aiProxy = async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('', { status: 200, headers: CORS });
   }
@@ -51,3 +52,6 @@ export default async (req) => {
     );
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+export default requireAdminV2(aiProxy);

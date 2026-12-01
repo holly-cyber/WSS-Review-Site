@@ -2,6 +2,7 @@
 // appends a row to the spreadsheet). Same-origin from the pipeline, so no
 // browser CORS issues. The target is taken from GSHEET_WEBHOOK_URL (preferred)
 // or the request body, and is restricted to script.google.com to avoid SSRF.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -54,3 +55,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ message: err.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

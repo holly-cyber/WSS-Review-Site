@@ -397,7 +397,8 @@ if(new URLSearchParams(location.search).get('embed')==='1'||window.self!==window
 // (reviews.womenssportsstore.com) fronts the same deploy, but Netlify's edge
 // only reliably serves the serverless functions from the *.netlify.app origin,
 // so route API traffic there from whatever host this tool loads on. The
-// functions send permissive CORS, so the cross-origin call just works.
+// functions allow this site's own origins (netlify/shared/admin-auth.cjs), so the
+// cross-origin call works; AuthGate attaches the sign-in token to it.
 // (Same-origin on *.netlify.app deploys and on localhost dev.)
 const ADMIN_API_ORIGIN='https://wss-review-site-tool.netlify.app';
 function apiUrl(path){
