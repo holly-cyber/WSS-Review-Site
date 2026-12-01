@@ -1,6 +1,7 @@
 // Performs GitHub content operations for the pipeline using a single server-side
 // admin token (GITHUB_TOKEN). Lets invited reviewers publish/edit reviews without
 // ever holding the token. Locked to one repo (GITHUB_REPO) to prevent misuse.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -50,3 +51,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ message: err.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

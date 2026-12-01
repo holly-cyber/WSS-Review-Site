@@ -2,6 +2,7 @@
 // console. Browsers can't fetch third-party feeds directly (CORS), so this thin
 // proxy does it and returns clean JSON. Dependency-free: a forgiving regex
 // parser that handles both RSS <item> and Atom <entry> shapes.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -83,3 +84,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ message: 'RSS proxy error: ' + e.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

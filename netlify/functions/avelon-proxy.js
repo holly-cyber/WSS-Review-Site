@@ -1,6 +1,7 @@
 // Proxies Avelon affiliate API calls so the browser doesn't hit CORS.
 // The browser sends { action, auth, payload }; we forward to the fixed
 // Avelon endpoints only (no arbitrary URLs — avoids an open proxy).
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -64,3 +65,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ error: err.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

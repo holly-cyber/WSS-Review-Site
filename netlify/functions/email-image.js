@@ -4,6 +4,7 @@
 // commit, no deploy wait. GET serves the stored image. Unlike the social image
 // host these blobs are NOT deleted, because an email may be scheduled to send
 // days later.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const { getStore } = require('@netlify/blobs');
 
 const CORS = {
@@ -72,3 +73,6 @@ exports.handler = async (event) => {
     return json({ ok: false, error: msg }, 500);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler, { publicGet: true });

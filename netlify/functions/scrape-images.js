@@ -4,6 +4,7 @@
 // product image URLs (og:image + JSON-LD + <img> src/srcset). This lets the
 // Manage editor and the main pipeline pull product images even when the retailer
 // blocks a direct browser (cross-origin) fetch.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -117,3 +118,6 @@ exports.handler = async (event) => {
     return json({ images: [], error: err.message }, 500);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

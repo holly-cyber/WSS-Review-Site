@@ -8,6 +8,7 @@
 //   UNSPLASH_ACCESS_KEY-> Unsplash      (credit appreciated)
 // With none set it falls back to Openverse (no key needed), filtered to CC0 /
 // public-domain works so no attribution is legally required.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -64,3 +65,6 @@ exports.handler = async (event) => {
     return json({ images: [], error: e.message }, 200);
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);

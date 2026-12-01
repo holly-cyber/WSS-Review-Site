@@ -3,6 +3,7 @@
 // (no CORS limits), extract the main readable text, and return it so the client
 // can (a) give the model the real article as reference and (b) check the draft
 // for verbatim overlap against the full text rather than just the RSS summary.
+const { requireAdmin } = require('../shared/admin-auth.cjs');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -75,3 +76,6 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ message: 'article-text error: ' + e.message }) };
   }
 };
+
+// Admin-only: requires a signed-in console user and restricts CORS to this site.
+exports.handler = requireAdmin(exports.handler);
